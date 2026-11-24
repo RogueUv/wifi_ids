@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+ENV/
+
+# ML Models (large binary files — regenerate with train_model.py)
+models/*.joblib
+models/*.pkl
+
+# Generated training data
+data/training_data.csv
+
+# Log files
+logs/
+*.log
+
+# Temporary helper scripts created during development
+fix_main.py
+fix.py
+update_dash.py
+sync_files.py
+compile_all.py
+make_full_papers.py
+verify_pdf.py
+verify_html.py
+test_svg.py
+
+# Chrome temp profile
+chrome_tmp/
+
+# Intermediate HTML files from PDF generation
+*.html
+
+# IDE & OS
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
