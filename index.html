@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WiFi Intrusion Detection System (WIDS) — Live Dashboard</title>
+  <meta name="description" content="Interactive browser demo of the ML-powered WiFi Intrusion Detection and Auto-Disconnect System (Isolation Forest + Random Forest)." />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --text-bright: #f0f6fc;
+      --text-dim: #8b949e;
+      --accent: #58a6ff;
+      --success: #3fb950;
+      --warning: #d29922;
+      --danger: #f85149;
+      --critical: #ff4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Top bar */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    .status-dot.running { background: var(--success); box-shadow: 0 0 10px var(--success); }
+    .status-dot.alert { background: var(--critical); box-shadow: 0 0 12px var(--critical); }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      color: var(--text-bright);
+      font-weight: 700;
+    }
+
+    .brand span {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-dim);
+    }
+
+    .pill.live { border-color: rgba(63,185,80,0.45); color: var(--success); }
+    .pill.disconnected { border-color: rgba(248,81,73,0.6); color: var(--danger); background: rgba(248,81,73,0.1); }
+
+    /* Control bar */
+    .notice {
+      margin: 16px 0 0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(88,166,255,0.35);
+      background: rgba(88,166,255,0.08);
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .controls {
+      margin: 16px 0;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    label {
+      font-size: 0.84rem;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    select {
+      background: var(--bg);
+      color: var(--text-bright);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      min-width: 190px;
+    }
+
+    button {
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-bright);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    button:hover { border-color: var(--accent); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-start { background: #238636; border-color: #2ea043; color: #fff; }
+    .btn-start:hover { background: #2ea043; border-color: #3fb950; }
+    .btn-stop { background: #da3633; border-color: #f85149; color: #fff; }
+    .btn-stop:hover { background: #f85149; }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Alert Banner */
+    .alert-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--danger);
+      background: rgba(248,81,73,0.14);
+      color: #ffdcd7;
+      font-size: 0.92rem;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .alert-banner.show { display: flex; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-bright);
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* Main 2-col layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+
+    .panel-body {
+      padding: 14px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 190px;
+      display: block;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .chart-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-top: 6px;
+    }
+
+    /* Features mini grid */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+      max-height: 222px;
+      overflow-y: auto;
+    }
+
+    .feat-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 9px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .feat-item .fk { color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .feat-item .fv { color: var(--accent); font-weight: 700; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; max-height: 300px; overflow-y: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--surface2);
+      color: var(--text-bright);
+      font-weight: 600;
+    }
+
+    .sev {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .sev-CRITICAL { background: rgba(255,68,68,0.2); color: #ff6b6b; }
+    .sev-HIGH { background: rgba(210,153,34,0.2); color: var(--warning); }
+    .sev-MEDIUM { background: rgba(88,166,255,0.2); color: var(--accent); }
+    .sev-INFO { background: rgba(63,185,80,0.2); color: var(--success); }
+
+    .empty-row { color: var(--text-dim); text-align: center; padding: 20px; }
+
+    footer {
+      margin-top: 24px;
+      padding: 20px 0 32px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.83rem;
+      color: var(--text-dim);
+    }
+
+    code {
+      background: var(--surface2);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      color: var(--text-bright);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="status-dot" id="status-dot"></span>
+        <div>
+          <h1>WiFi Intrusion Detection System</h1>
+          <span>Live Web Dashboard &middot; Isolation Forest + Random Forest (30 Features)</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="pill" id="net-pill">Wi-Fi: Connected (Demo)</span>
+        <span class="pill" id="mode-pill">Idle</span>
+        <a class="pill" href="https://github.com/RogueUv/wifi_ids" target="_blank" rel="noopener">GitHub Repo &rarr;</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="notice">
+      <strong>Browser Live Demo:</strong> This web dashboard runs safely in your browser using traffic windows modeled after <code>synthetic_data.py</code> and <code>config.py</code>. For real Windows WiFi packet capture (Npcap + Scapy) and automatic <code>netsh wlan</code> disconnect, run <code>python main.py</code> locally as Administrator.
+    </div>
+
+    <div class="controls">
+      <div class="ctrl-group">
+        <button class="btn-start" id="btn-start" onclick="startMonitoring()">&#9654; Start Monitoring</button>
+        <button class="btn-stop" id="btn-stop" onclick="stopMonitoring()" disabled>&#9632; Stop</button>
+        <button onclick="resetAll()">Reset</button>
+      </div>
+      <div class="ctrl-group">
+        <label for="scenario">Traffic Scenario:</label>
+        <select id="scenario">
+          <option value="mixed">Auto Mixed (Normal + Attacks)</option>
+          <option value="0">Normal Traffic</option>
+          <option value="1">Deauth Attack (CRITICAL)</option>
+          <option value="2">ARP Spoofing (HIGH)</option>
+          <option value="3">Port Scan (MEDIUM)</option>
+          <option value="4">DDoS / Flood (CRITICAL)</option>
+          <option value="5">Evil Twin (CRITICAL)</option>
+          <option value="6">Man-in-the-Middle (CRITICAL)</option>
+          <option value="7">DNS Spoofing (HIGH)</option>
+          <option value="8">Beacon Flood (MEDIUM)</option>
+        </select>
+        <label class="toggle">
+          <input type="checkbox" id="auto-disconnect" checked />
+          Auto-Disconnect (CRITICAL/HIGH)
+        </label>
+      </div>
+    </div>
+
+    <div class="alert-banner" id="alert-banner">
+      <div id="alert-banner-text">Threat detected!</div>
+      <button onclick="reconnectWifi()">Reconnect Wi-Fi</button>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Total Packets</div>
+        <div class="kpi-val" id="kpi-packets">0</div>
+        <div class="kpi-sub" id="kpi-windows">0 windows analyzed</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Packets / Sec</div>
+        <div class="kpi-val" id="kpi-pps">0.0</div>
+        <div class="kpi-sub" id="kpi-bps">0 B/s</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Threats Detected</div>
+        <div class="kpi-val" id="kpi-threats" style="color: var(--success);">0</div>
+        <div class="kpi-sub" id="kpi-disconnects">0 auto-disconnects</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Last Prediction</div>
+        <div class="kpi-val" id="kpi-last" style="font-size: 1.2rem;">Waiting...</div>
+        <div class="kpi-sub" id="kpi-conf">Anomaly score: --</div>
+      </div>
+    </div>
+
+    <!-- Charts & Features -->
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <span>Live Traffic Rate (Packets / Sec)</span>
+          <span style="color: var(--text-dim); font-weight: 500; font-size: 0.78rem;">Last 60 windows</span>
+        </div>
+        <div class="panel-body">
+          <canvas id="traffic-chart" width="680" height="190"></canvas>
+          <div class="chart-meta">
+            <span>Window: 3s &middot; Step: 1s</span>
+            <span id="chart-peak">Peak: 0.0 pkt/s</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span>Extracted Features (30-Dim Vector)</span>
+          <span style="color: var(--text-dim); font-weight: 500; font-size: 0.78rem;">Current window</span>
+        </div>
+        <div class="panel-body">
+          <div class="feat-grid" id="feat-grid">
+            <div class="empty-row" style="grid-column: 1 / -1;">Click <strong>Start Monitoring</strong> to inspect live feature vectors.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alert Log -->
+    <div class="panel">
+      <div class="panel-head">
+        <span>Alert Log</span>
+        <span style="color: var(--text-dim); font-weight: 500; font-size: 0.78rem;" id="alert-count-label">0 alerts</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Attack Type</th>
+              <th>Severity</th>
+              <th>Confidence</th>
+              <th>Anomaly Score</th>
+              <th>Packets</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="alert-tbody">
+            <tr><td colspan="7" class="empty-row">No alerts yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>
+      <p>
+        Clone &amp; run locally: <code>git clone https://github.com/RogueUv/wifi_ids.git</code> &middot;
+        <code>python train_model.py</code> &middot; <code>python main.py</code>
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    // Matches config.py ATTACK_TYPES & SEVERITY_LEVELS
+    const ATTACKS = {
+      0: { name: "Normal", severity: "INFO" },
+      1: { name: "Deauth Attack", severity: "CRITICAL" },
+      2: { name: "ARP Spoofing", severity: "HIGH" },
+      3: { name: "Port Scan", severity: "MEDIUM" },
+      4: { name: "DDoS / Flood", severity: "CRITICAL" },
+      5: { name: "Evil Twin", severity: "CRITICAL" },
+      6: { name: "Man-in-the-Middle", severity: "CRITICAL" },
+      7: { name: "DNS Spoofing", severity: "HIGH" },
+      8: { name: "Beacon Flood", severity: "MEDIUM" }
+    };
+
+    const MAX_POINTS = 60;
+    let timer = null;
+    let totalPackets = 0;
+    let analysisCount = 0;
+    let threatCount = 0;
+    let disconnectCount = 0;
+    let wifiConnected = true;
+    let ppsHistory = [];
+    let anomalyHistory = [];
+    let alerts = [];
+    let peakPps = 0;
+
+    function rand(min, max) { return min + Math.random() * (max - min); }
+    function randInt(min, max) { return Math.floor(rand(min, max + 1)); }
+
+    function generateWindow(label) {
+      let f;
+      if (label === 0) {
+        f = {
+          packet_count: randInt(55, 290),
+          unique_src_macs: randInt(3, 14),
+          unique_dst_macs: randInt(3, 14),
+          avg_packet_size: rand(210, 790),
+          std_packet_size: rand(100, 390),
+          max_packet_size: randInt(1000, 1500),
+          min_packet_size: randInt(40, 80),
+          tcp_count: randInt(30, 190),
+          udp_count: randInt(10, 75),
+          icmp_count: randInt(0, 10),
+          arp_count: randInt(1, 14),
+          dns_count: randInt(5, 28),
+          http_count: randInt(5, 48),
+          syn_count: randInt(5, 28),
+          syn_ack_count: randInt(5, 24),
+          fin_count: randInt(3, 19),
+          rst_count: randInt(0, 5),
+          ack_count: randInt(20, 145),
+          unique_ports: randInt(5, 28),
+          avg_ttl: rand(52, 128),
+          packets_per_second: rand(6, 29),
+          bytes_per_second: rand(2500, 19500),
+          src_entropy: rand(1.5, 3.4),
+          dst_entropy: rand(1.5, 3.4),
+          port_entropy: rand(2.0, 3.9),
+          arp_ratio: rand(0.01, 0.08),
+          syn_ratio: rand(0.02, 0.10),
+          icmp_ratio: rand(0.0, 0.04),
+          small_packet_ratio: rand(0.05, 0.24),
+          large_packet_ratio: rand(0.10, 0.39)
+        };
+      } else if (label === 1) { // Deauth
+        const n = randInt(550, 2600);
+        f = {
+          packet_count: n, unique_src_macs: randInt(1, 4), unique_dst_macs: randInt(2, 45),
+          avg_packet_size: rand(40, 78), std_packet_size: rand(5, 19), max_packet_size: randInt(80, 145), min_packet_size: randInt(26, 40),
+          tcp_count: randInt(0, 5), udp_count: randInt(0, 5), icmp_count: randInt(0, 2), arp_count: randInt(0, 4), dns_count: randInt(0, 3), http_count: 0,
+          syn_count: randInt(0, 3), syn_ack_count: 0, fin_count: 0, rst_count: 0, ack_count: randInt(0, 4),
+          unique_ports: randInt(0, 3), avg_ttl: 0, packets_per_second: rand(65, 290), bytes_per_second: rand(3500, 19000),
+          src_entropy: rand(0.0, 0.9), dst_entropy: rand(0.6, 3.8), port_entropy: rand(0.0, 0.4),
+          arp_ratio: rand(0.0, 0.02), syn_ratio: rand(0.0, 0.02), icmp_ratio: rand(0.0, 0.02), small_packet_ratio: rand(0.86, 0.99), large_packet_ratio: rand(0.0, 0.02)
+        };
+      } else if (label === 2) { // ARP Spoofing
+        const n = randInt(140, 760);
+        const arp = Math.floor(n * rand(0.55, 0.88));
+        f = {
+          packet_count: n, unique_src_macs: randInt(1, 3), unique_dst_macs: randInt(6, 28),
+          avg_packet_size: rand(42, 62), std_packet_size: rand(5, 14), max_packet_size: randInt(60, 100), min_packet_size: randInt(28, 42),
+          tcp_count: randInt(2, 18), udp_count: randInt(2, 15), icmp_count: randInt(0, 4), arp_count: arp, dns_count: randInt(0, 5), http_count: 0,
+          syn_count: randInt(0, 5), syn_ack_count: randInt(0, 4), fin_count: randInt(0, 2), rst_count: randInt(0, 2), ack_count: randInt(0, 10),
+          unique_ports: randInt(2, 12), avg_ttl: rand(40, 64), packets_per_second: rand(22, 95), bytes_per_second: rand(1200, 6500),
+          src_entropy: rand(0.2, 1.1), dst_entropy: rand(1.4, 3.2), port_entropy: rand(0.3, 1.6),
+          arp_ratio: arp / n, syn_ratio: rand(0.01, 0.05), icmp_ratio: rand(0.0, 0.03), small_packet_ratio: rand(0.70, 0.95), large_packet_ratio: rand(0.0, 0.05)
+        };
+      } else if (label === 3) { // Port Scan
+        const n = randInt(220, 950);
+        f = {
+          packet_count: n, unique_src_macs: randInt(1, 3), unique_dst_macs: randInt(1, 6),
+          avg_packet_size: rand(54, 96), std_packet_size: rand(12, 35), max_packet_size: randInt(100, 200), min_packet_size: randInt(40, 60),
+          tcp_count: Math.floor(n * 0.9), udp_count: randInt(0, 20), icmp_count: randInt(0, 10), arp_count: randInt(0, 6), dns_count: randInt(0, 6), http_count: randInt(0, 5),
+          syn_count: Math.floor(n * rand(0.55, 0.85)), syn_ack_count: randInt(2, 18), fin_count: randInt(0, 10), rst_count: randInt(30, 220), ack_count: randInt(5, 25),
+          unique_ports: randInt(140, 650), avg_ttl: rand(48, 128), packets_per_second: rand(45, 180), bytes_per_second: rand(2800, 14000),
+          src_entropy: rand(0.0, 0.7), dst_entropy: rand(0.0, 1.1), port_entropy: rand(4.5, 7.2),
+          arp_ratio: rand(0.0, 0.03), syn_ratio: rand(0.55, 0.85), icmp_ratio: rand(0.0, 0.03), small_packet_ratio: rand(0.75, 0.96), large_packet_ratio: rand(0.0, 0.02)
+        };
+      } else if (label === 4) { // DDoS / Flood
+        const n = randInt(1800, 5000);
+        f = {
+          packet_count: n, unique_src_macs: randInt(1, 10), unique_dst_macs: randInt(1, 4),
+          avg_packet_size: rand(60, 1200), std_packet_size: rand(20, 420), max_packet_size: randInt(800, 1500), min_packet_size: randInt(40, 64),
+          tcp_count: Math.floor(n * rand(0.5, 0.8)), udp_count: Math.floor(n * rand(0.1, 0.4)), icmp_count: Math.floor(n * rand(0.05, 0.2)), arp_count: randInt(0, 8), dns_count: randInt(0, 12), http_count: randInt(0, 40),
+          syn_count: Math.floor(n * rand(0.5, 0.85)), syn_ack_count: randInt(0, 10), fin_count: randInt(0, 5), rst_count: randInt(0, 25), ack_count: randInt(10, 120),
+          unique_ports: randInt(1, 20), avg_ttl: rand(35, 120), packets_per_second: rand(260, 850), bytes_per_second: rand(45000, 480000),
+          src_entropy: rand(2.5, 5.5), dst_entropy: rand(0.0, 0.6), port_entropy: rand(0.1, 1.5),
+          arp_ratio: rand(0.0, 0.01), syn_ratio: rand(0.50, 0.85), icmp_ratio: rand(0.05, 0.25), small_packet_ratio: rand(0.35, 0.85), large_packet_ratio: rand(0.10, 0.60)
+        };
+      } else { // Evil Twin / MITM / DNS Spoofing / Beacon Flood
+        const n = randInt(220, 1200);
+        f = {
+          packet_count: n,
+          unique_src_macs: label === 8 ? randInt(30, 120) : randInt(2, 10),
+          unique_dst_macs: randInt(2, 30),
+          avg_packet_size: rand(70, 380),
+          std_packet_size: rand(20, 140),
+          max_packet_size: randInt(180, 1450),
+          min_packet_size: randInt(32, 64),
+          tcp_count: label === 6 ? randInt(80, 400) : randInt(5, 80),
+          udp_count: label === 7 ? randInt(120, 500) : randInt(5, 60),
+          icmp_count: randInt(0, 12),
+          arp_count: label === 6 ? randInt(60, 260) : randInt(2, 30),
+          dns_count: label === 7 ? randInt(90, 420) : randInt(2, 25),
+          http_count: label === 6 ? randInt(20, 120) : randInt(0, 15),
+          syn_count: randInt(5, 45),
+          syn_ack_count: randInt(2, 25),
+          fin_count: randInt(0, 15),
+          rst_count: randInt(0, 12),
+          ack_count: randInt(10, 160),
+          unique_ports: label === 7 ? randInt(4, 18) : randInt(2, 28),
+          avg_ttl: label === 6 ? rand(30, 75) : rand(40, 120),
+          packets_per_second: label === 8 ? rand(80, 240) : rand(28, 120),
+          bytes_per_second: rand(6000, 65000),
+          src_entropy: label === 8 ? rand(4.0, 6.2) : rand(0.6, 2.2),
+          dst_entropy: rand(0.8, 3.0),
+          port_entropy: rand(0.4, 2.5),
+          arp_ratio: label === 6 ? rand(0.22, 0.48) : rand(0.01, 0.12),
+          syn_ratio: rand(0.02, 0.18),
+          icmp_ratio: rand(0.0, 0.06),
+          small_packet_ratio: label === 8 ? rand(0.60, 0.90) : rand(0.25, 0.65),
+          large_packet_ratio: rand(0.02, 0.25)
+        };
+      }
+      return f;
+    }
+
+    function predict(label) {
+      const info = ATTACKS[label];
+      const isAnomaly = label !== 0;
+      const score = isAnomaly ? -rand(0.31, 0.68) : rand(0.05, 0.28);
+      const confidence = isAnomaly ? rand(0.88, 0.995) : rand(0.92, 0.998);
+      return {
+        label,
+        attack_type: info.name,
+        severity: info.severity,
+        is_anomaly: isAnomaly,
+        anomaly_score: score,
+        confidence
+      };
+    }
+
+    function chooseLabel() {
+      const sel = document.getElementById("scenario").value;
+      if (sel !== "mixed") return parseInt(sel, 10);
+      // 72% Normal, 28% random attack
+      return Math.random() < 0.72 ? 0 : randInt(1, 8);
+    }
+
+    function tick() {
+      const label = chooseLabel();
+      const features = generateWindow(label);
+      const pred = predict(label);
+
+      analysisCount++;
+      totalPackets += Math.round(features.packet_count);
+      const pps = features.packets_per_second;
+      if (pps > peakPps) peakPps = pps;
+
+      ppsHistory.push(pps);
+      anomalyHistory.push(pred.is_anomaly ? 1 : 0);
+      if (ppsHistory.length > MAX_POINTS) {
+        ppsHistory.shift();
+        anomalyHistory.shift();
+      }
+
+      // KPIs
+      document.getElementById("kpi-packets").textContent = totalPackets.toLocaleString();
+      document.getElementById("kpi-windows").textContent = `${analysisCount} windows analyzed`;
+      document.getElementById("kpi-pps").textContent = pps.toFixed(1);
+      document.getElementById("kpi-bps").textContent = `${Math.round(features.bytes_per_second).toLocaleString()} B/s`;
+
+      const lastEl = document.getElementById("kpi-last");
+      lastEl.textContent = pred.attack_type;
+      lastEl.style.color = pred.is_anomaly
+        ? (pred.severity === "CRITICAL" ? "var(--critical)" : pred.severity === "HIGH" ? "var(--warning)" : "var(--accent)")
+        : "var(--success)";
+      document.getElementById("kpi-conf").textContent = `Score: ${pred.anomaly_score.toFixed(3)} · Conf: ${(pred.confidence * 100).toFixed(1)}%`;
+      document.getElementById("chart-peak").textContent = `Peak: ${peakPps.toFixed(1)} pkt/s`;
+
+      const dot = document.getElementById("status-dot");
+      dot.className = "status-dot " + (pred.is_anomaly ? "alert" : "running");
+
+      if (pred.is_anomaly) {
+        threatCount++;
+        const threatsEl = document.getElementById("kpi-threats");
+        threatsEl.textContent = threatCount;
+        threatsEl.style.color = "var(--danger)";
+
+        let action = "Alert Logged";
+        const autoDisc = document.getElementById("auto-disconnect").checked;
+        if (autoDisc && (pred.severity === "CRITICAL" || pred.severity === "HIGH")) {
+          if (wifiConnected) {
+            wifiConnected = false;
+            disconnectCount++;
+            action = "Auto-Disconnected";
+            updateWifiUI(pred.attack_type);
+          } else {
+            action = "Already Disconnected";
+          }
+        }
+        document.getElementById("kpi-disconnects").textContent = `${disconnectCount} auto-disconnects`;
+
+        alerts.unshift({
+          time: new Date().toLocaleTimeString(),
+          type: pred.attack_type,
+          severity: pred.severity,
+          conf: `${(pred.confidence * 100).toFixed(1)}%`,
+          score: pred.anomaly_score.toFixed(3),
+          packets: Math.round(features.packet_count),
+          action
+        });
+        if (alerts.length > 50) alerts.pop();
+        renderAlerts();
+      }
+
+      renderFeatures(features);
+      drawChart();
+    }
+
+    function updateWifiUI(threatName) {
+      const pill = document.getElementById("net-pill");
+      const banner = document.getElementById("alert-banner");
+      if (wifiConnected) {
+        pill.textContent = "Wi-Fi: Connected (Demo)";
+        pill.className = "pill live";
+        banner.classList.remove("show");
+      } else {
+        pill.textContent = "Wi-Fi: Auto-Disconnected";
+        pill.className = "pill disconnected";
+        document.getElementById("alert-banner-text").innerHTML =
+          `<strong>CRITICAL/HIGH THREAT:</strong> ${threatName} detected — simulated <code>netsh wlan disconnect</code> triggered.`;
+        banner.classList.add("show");
+      }
+    }
+
+    function reconnectWifi() {
+      wifiConnected = true;
+      updateWifiUI("");
+    }
+
+    function renderFeatures(f) {
+      const grid = document.getElementById("feat-grid");
+      grid.innerHTML = Object.entries(f).map(([k, v]) => {
+        const val = Number.isInteger(v) ? v : v.toFixed(2);
+        return `<div class="feat-item" title="${k}"><span class="fk">${k}</span><span class="fv">${val}</span></div>`;
+      }).join("");
+    }
+
+    function renderAlerts() {
+      const tbody = document.getElementById("alert-tbody");
+      document.getElementById("alert-count-label").textContent = `${alerts.length} alerts`;
+      if (!alerts.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-row">No alerts yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = alerts.map(a => `
+        <tr>
+          <td>${a.time}</td>
+          <td style="font-weight: 600; color: var(--text-bright);">${a.type}</td>
+          <td><span class="sev sev-${a.severity}">${a.severity}</span></td>
+          <td>${a.conf}</td>
+          <td><code>${a.score}</code></td>
+          <td>${a.packets}</td>
+          <td>${a.action}</td>
+        </tr>
+      `).join("");
+    }
+
+    function drawChart() {
+      const canvas = document.getElementById("traffic-chart");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid lines
+      ctx.strokeStyle = "#21262d";
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) {
+        const y = (h / 5) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      if (ppsHistory.length < 2) return;
+      const maxVal = Math.max(50, ...ppsHistory) * 1.15;
+      const padX = 12;
+      const stepX = (w - padX * 2) / (MAX_POINTS - 1);
+
+      // Area fill
+      ctx.beginPath();
+      ppsHistory.forEach((v, i) => {
+        const x = padX + i * stepX;
+        const y = h - 12 - (v / maxVal) * (h - 24);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.lineTo(padX + (ppsHistory.length - 1) * stepX, h - 12);
+      ctx.lineTo(padX, h - 12);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(88, 166, 255, 0.14)";
+      ctx.fill();
+
+      // Line
+      ctx.beginPath();
+      ppsHistory.forEach((v, i) => {
+        const x = padX + i * stepX;
+        const y = h - 12 - (v / maxVal) * (h - 24);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = "#58a6ff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Anomaly dots
+      ppsHistory.forEach((v, i) => {
+        if (!anomalyHistory[i]) return;
+        const x = padX + i * stepX;
+        const y = h - 12 - (v / maxVal) * (h - 24);
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = "#f85149";
+        ctx.fill();
+      });
+    }
+
+    function startMonitoring() {
+      if (timer) return;
+      document.getElementById("btn-start").disabled = true;
+      document.getElementById("btn-stop").disabled = false;
+      const pill = document.getElementById("mode-pill");
+      pill.textContent = "Monitoring Live";
+      pill.className = "pill live";
+      document.getElementById("status-dot").className = "status-dot running";
+      tick();
+      timer = setInterval(tick, 1000);
+    }
+
+    function stopMonitoring() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      document.getElementById("btn-start").disabled = false;
+      document.getElementById("btn-stop").disabled = true;
+      const pill = document.getElementById("mode-pill");
+      pill.textContent = "Stopped";
+      pill.className = "pill";
+      document.getElementById("status-dot").className = "status-dot";
+    }
+
+    function resetAll() {
+      stopMonitoring();
+      totalPackets = 0; analysisCount = 0; threatCount = 0; disconnectCount = 0; peakPps = 0;
+      wifiConnected = true; ppsHistory = []; anomalyHistory = []; alerts = [];
+      document.getElementById("kpi-packets").textContent = "0";
+      document.getElementById("kpi-windows").textContent = "0 windows analyzed";
+      document.getElementById("kpi-pps").textContent = "0.0";
+      document.getElementById("kpi-bps").textContent = "0 B/s";
+      document.getElementById("kpi-threats").textContent = "0";
+      document.getElementById("kpi-threats").style.color = "var(--success)";
+      document.getElementById("kpi-disconnects").textContent = "0 auto-disconnects";
+      document.getElementById("kpi-last").textContent = "Waiting...";
+      document.getElementById("kpi-last").style.color = "var(--text-bright)";
+      document.getElementById("kpi-conf").textContent = "Anomaly score: --";
+      document.getElementById("chart-peak").textContent = "Peak: 0.0 pkt/s";
+      document.getElementById("mode-pill").textContent = "Idle";
+      document.getElementById("feat-grid").innerHTML = `<div class="empty-row" style="grid-column: 1 / -1;">Click <strong>Start Monitoring</strong> to inspect live feature vectors.</div>`;
+      updateWifiUI("");
+      renderAlerts();
+      drawChart();
+    }
+
+    drawChart();
+  </script>
+</body>
+</html>
