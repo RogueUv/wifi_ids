@@ -37,6 +37,7 @@ chrome_tmp/
 
 # Intermediate HTML files from PDF generation
 *.html
+!index.html
 
 # IDE & OS
 .vscode/

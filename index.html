@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WiFi Intrusion Detection System (WIDS/WIPS) — Project & Research Paper</title>
+  <meta name="description" content="Machine Learning-powered Wireless Intrusion Detection and Automated Mitigation System for IEEE 802.11 Networks, with IEEE Research Paper PDF." />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --text-bright: #f0f6fc;
+      --text-dim: #8b949e;
+      --accent: #58a6ff;
+      --accent-hover: #79c0ff;
+      --success: #3fb950;
+      --warning: #d29922;
+      --danger: #f85149;
+      --purple: #bc8cff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header / Nav */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(13, 17, 23, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 60px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--text-bright);
+      font-size: 1rem;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      font-size: 0.92rem;
+    }
+
+    .nav-links a { color: var(--text); }
+    .nav-links a:hover { color: var(--text-bright); text-decoration: none; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 48px;
+      text-align: center;
+      background: radial-gradient(ellipse at top, rgba(88, 166, 255, 0.12), transparent 60%);
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .badge.accent { border-color: rgba(88,166,255,0.45); color: var(--accent); }
+    .badge.success { border-color: rgba(63,185,80,0.45); color: var(--success); }
+
+    h1 {
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      line-height: 1.18;
+      color: var(--text-bright);
+      margin-bottom: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      max-width: 740px;
+      margin: 0 auto 28px;
+      font-size: 1.08rem;
+      color: var(--text-dim);
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-bright);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      text-decoration: none;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0d1117;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* Sections */
+    section {
+      padding: 44px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 1.6rem;
+      color: var(--text-bright);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .section-sub {
+      color: var(--text-dim);
+      margin-bottom: 24px;
+      font-size: 0.98rem;
+    }
+
+    /* Stats / Highlights */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    /* Feature cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .card h3 {
+      color: var(--text-bright);
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--text-dim);
+    }
+
+    /* PDF Viewer */
+    .pdf-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      padding: 12px 16px;
+    }
+
+    .tab-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: rgba(88, 166, 255, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pdf-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+
+    .pdf-frame-wrap {
+      border: 1px solid var(--border);
+      border-radius: 0 0 10px 10px;
+      overflow: hidden;
+      background: #1f242c;
+    }
+
+    iframe.pdf-frame {
+      width: 100%;
+      height: 760px;
+      border: none;
+      display: block;
+    }
+
+    .paper-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    /* Architecture SVG */
+    .arch-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px 16px;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface2);
+      color: var(--text-bright);
+      font-weight: 600;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .sev {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+    .sev-critical { background: rgba(248,81,73,0.18); color: var(--danger); }
+    .sev-high { background: rgba(210,153,34,0.18); color: var(--warning); }
+    .sev-medium { background: rgba(188,140,255,0.18); color: var(--purple); }
+    .sev-info { background: rgba(63,185,80,0.18); color: var(--success); }
+
+    /* Code block */
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      color: var(--text-bright);
+      line-height: 1.55;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      iframe.pdf-frame { height: 520px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <nav>
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>WiFi IDS / WIPS</span>
+        </div>
+        <div class="nav-links">
+          <a href="#papers">Research Papers</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#attacks">Threats</a>
+          <a href="#quickstart">Quick Start</a>
+          <a href="https://github.com/RogueUv/wifi_ids" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <!-- Hero -->
+      <div class="hero">
+        <div class="badge-row">
+          <span class="badge accent">IEEE 802.11 Security</span>
+          <span class="badge success">Isolation Forest + Random Forest</span>
+          <span class="badge">Python &middot; Scapy &middot; Tkinter</span>
+          <span class="badge">Academic Session 2026–2027</span>
+        </div>
+        <h1>WiFi Intrusion Detection &amp;<br>Automated Mitigation System</h1>
+        <p>
+          An integrated machine learning-powered Wireless Intrusion Detection and Prevention System (WIDS/WIPS) that monitors live network traffic, extracts 30 statistical and entropy features over sliding windows, classifies 9 threat categories, and automatically disconnects compromised WiFi connections.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="docs/RESEARCH_PAPER_IEEE_FORMAT.pdf" target="_blank" rel="noopener">
+            Read Research Paper (PDF)
+          </a>
+          <a class="btn" href="docs/BASE_PAPER_IEEE_FORMAT.pdf" target="_blank" rel="noopener">
+            Read Base Paper (PDF)
+          </a>
+          <a class="btn" href="https://github.com/RogueUv/wifi_ids" target="_blank" rel="noopener">
+            View Source on GitHub
+          </a>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-val">30</div>
+            <div class="stat-label">Sliding-Window &amp; Entropy Features</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">9</div>
+            <div class="stat-label">Attack Categories + Normal Traffic</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">200</div>
+            <div class="stat-label">Trees per ML Ensemble (IF + RF)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">&lt; 15 ms</div>
+            <div class="stat-label">Average Inference Latency</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Research Papers Embedded Viewer -->
+      <section id="papers">
+        <h2 class="section-title">Research Paper &amp; Base Paper (PDF)</h2>
+        <p class="section-sub">
+          Browse the IEEE two-column research paper and base paper comparative analysis directly below, or open/download either PDF.
+        </p>
+
+        <div class="pdf-toolbar">
+          <div class="tab-group">
+            <button class="tab-btn active" id="tab-research" onclick="switchPdf('research')">Research Paper (IEEE Format)</button>
+            <button class="tab-btn" id="tab-base" onclick="switchPdf('base')">Base Paper Analysis (IEEE Format)</button>
+          </div>
+          <div class="pdf-actions">
+            <a id="pdf-open" href="docs/RESEARCH_PAPER_IEEE_FORMAT.pdf" target="_blank" rel="noopener">Open in New Tab</a>
+            <span style="color: var(--border);">|</span>
+            <a id="pdf-download" href="docs/RESEARCH_PAPER_IEEE_FORMAT.pdf" download>Download PDF</a>
+          </div>
+        </div>
+        <div class="pdf-frame-wrap">
+          <iframe id="pdf-viewer" class="pdf-frame" src="docs/RESEARCH_PAPER_IEEE_FORMAT.pdf" title="Research Paper PDF Viewer"></iframe>
+        </div>
+
+        <div class="paper-cards">
+          <div class="card">
+            <h3>Research Paper — IEEE Two-Column Format</h3>
+            <p>
+              <em>An Integrated Machine Learning-Based Wireless Intrusion Detection and Automated Mitigation System for 802.11 Networks</em> — Covers feature engineering, dual-stage ML architecture, SVG flowchart, evaluation metrics, and 20 IEEE references.
+            </p>
+            <p style="margin-top: 10px;">
+              <a href="docs/RESEARCH_PAPER_IEEE_FORMAT.pdf" target="_blank" rel="noopener">Open PDF</a> &middot;
+              <a href="docs/RESEARCH_PAPER_IEEE_FORMAT.pdf" download>Download</a>
+            </p>
+          </div>
+          <div class="card">
+            <h3>Base Paper Analysis — Comparative Review</h3>
+            <p>
+              <em>A Methodological Review and Comparative Analysis of Base Frameworks for Wireless Intrusion Detection Systems</em> — Reviews Puketza et al. (UC Davis / IEEE TSE) and AWID benchmarks alongside our WIDS/WIPS gap analysis.
+            </p>
+            <p style="margin-top: 10px;">
+              <a href="docs/BASE_PAPER_IEEE_FORMAT.pdf" target="_blank" rel="noopener">Open PDF</a> &middot;
+              <a href="docs/BASE_PAPER_IEEE_FORMAT.pdf" download>Download</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architecture -->
+      <section id="architecture">
+        <h2 class="section-title">System Architecture</h2>
+        <p class="section-sub">
+          An asynchronous, multi-threaded pipeline decoupling packet capture, feature extraction, dual-stage ML inference, automated mitigation, and live telemetry.
+        </p>
+
+        <div class="arch-wrap">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 290" style="width: 100%; max-width: 860px; height: auto;">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 8 5 L 0 9 z" fill="#58a6ff" />
+              </marker>
+              <marker id="arr-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 8 5 L 0 9 z" fill="#f85149" />
+              </marker>
+              <marker id="arr-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 8 5 L 0 9 z" fill="#3fb950" />
+              </marker>
+            </defs>
+
+            <!-- Box 1: Capture -->
+            <rect x="15" y="95" width="145" height="90" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+            <text x="87" y="128" font-size="13" font-weight="700" fill="#f0f6fc" text-anchor="middle">Packet Capture</text>
+            <text x="87" y="148" font-size="11" fill="#8b949e" text-anchor="middle">Scapy + Npcap</text>
+            <text x="87" y="165" font-size="11" fill="#8b949e" text-anchor="middle">FIFO Queue</text>
+
+            <line x1="160" y1="140" x2="195" y2="140" stroke="#58a6ff" stroke-width="1.6" marker-end="url(#arr)"/>
+
+            <!-- Box 2: Feature Extractor -->
+            <rect x="197" y="95" width="165" height="90" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+            <text x="279" y="126" font-size="13" font-weight="700" fill="#f0f6fc" text-anchor="middle">Feature Extractor</text>
+            <text x="279" y="146" font-size="11" fill="#8b949e" text-anchor="middle">3 s Window / 1 s Step</text>
+            <text x="279" y="163" font-size="11" fill="#8b949e" text-anchor="middle">30 Metrics + Entropy</text>
+
+            <line x1="362" y1="140" x2="397" y2="140" stroke="#58a6ff" stroke-width="1.6" marker-end="url(#arr)"/>
+
+            <!-- Box 3: Dual ML -->
+            <rect x="399" y="55" width="185" height="170" rx="8" fill="#161b22" stroke="#bc8cff" stroke-width="1.5"/>
+            <text x="491" y="80" font-size="13" font-weight="700" fill="#f0f6fc" text-anchor="middle">Hybrid ML Engine</text>
+            <rect x="415" y="95" width="153" height="40" rx="5" fill="#0d1117" stroke="#bc8cff" stroke-width="1"/>
+            <text x="491" y="114" font-size="11" font-weight="600" fill="#d2a8ff" text-anchor="middle">Isolation Forest</text>
+            <text x="491" y="128" font-size="10" fill="#8b949e" text-anchor="middle">Anomaly Score &lt; -0.30</text>
+            <rect x="415" y="145" width="153" height="40" rx="5" fill="#0d1117" stroke="#bc8cff" stroke-width="1"/>
+            <text x="491" y="164" font-size="11" font-weight="600" fill="#d2a8ff" text-anchor="middle">Random Forest (200)</text>
+            <text x="491" y="178" font-size="10" fill="#8b949e" text-anchor="middle">9-Class Classification</text>
+            <text x="491" y="210" font-size="10.5" fill="#c9d1d9" text-anchor="middle">Consensus Arbitration</text>
+
+            <!-- Output Arrows -->
+            <path d="M 584 115 L 625 80 L 650 80" fill="none" stroke="#f85149" stroke-width="1.6" marker-end="url(#arr-red)"/>
+            <path d="M 584 165 L 625 200 L 650 200" fill="none" stroke="#3fb950" stroke-width="1.6" marker-end="url(#arr-green)"/>
+
+            <!-- Box 4: Mitigation -->
+            <rect x="652" y="30" width="190" height="98" rx="8" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+            <text x="747" y="56" font-size="13" font-weight="700" fill="#f85149" text-anchor="middle">Active Mitigation</text>
+            <text x="747" y="76" font-size="11" fill="#c9d1d9" text-anchor="middle">netsh wlan disconnect</text>
+            <text x="747" y="93" font-size="11" fill="#8b949e" text-anchor="middle">SSID Blocklist Filter</text>
+            <text x="747" y="110" font-size="11" fill="#8b949e" text-anchor="middle">Desktop + Audio Alerts</text>
+
+            <!-- Box 5: Dashboard -->
+            <rect x="652" y="152" width="190" height="98" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+            <text x="747" y="178" font-size="13" font-weight="700" fill="#3fb950" text-anchor="middle">Telemetry Dashboard</text>
+            <text x="747" y="198" font-size="11" fill="#c9d1d9" text-anchor="middle">Dark Tkinter GUI</text>
+            <text x="747" y="215" font-size="11" fill="#8b949e" text-anchor="middle">Live Packet &amp; Alert Charts</text>
+            <text x="747" y="232" font-size="11" fill="#8b949e" text-anchor="middle">alerts.log &amp; packets.log</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section id="features">
+        <h2 class="section-title">Key Capabilities</h2>
+        <div class="grid" style="margin-top: 20px;">
+          <div class="card">
+            <h3>Real-Time Capture</h3>
+            <p>Live packet capture using Scapy and Npcap in WinPcap-compatible mode with human-readable Windows interface selection.</p>
+          </div>
+          <div class="card">
+            <h3>Dual-Stage Hybrid ML</h3>
+            <p>Combines unsupervised Isolation Forest anomaly detection with a 200-tree Random Forest classifier and consensus arbitration.</p>
+          </div>
+          <div class="card">
+            <h3>Triple Shannon Entropy</h3>
+            <p>Tracks Source IP, Destination IP, and Port entropy alongside protocol counts, TCP flag ratios, and packet size moments.</p>
+          </div>
+          <div class="card">
+            <h3>Automated Mitigation</h3>
+            <p>Automatically executes <code>netsh wlan disconnect</code> on CRITICAL/HIGH threats and can block malicious SSIDs.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Attack Taxonomy -->
+      <section id="attacks">
+        <h2 class="section-title">Detected Threat Categories</h2>
+        <p class="section-sub">The classifier covers 9 attack classes plus normal baseline traffic across OSI layers 2 through 7.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Category</th>
+                <th>Layer</th>
+                <th>Severity</th>
+                <th>Key Detection Signal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>0</td><td>Normal Traffic</td><td>All</td><td><span class="sev sev-info">INFO</span></td><td>Balanced protocol ratios &amp; baseline entropy</td></tr>
+              <tr><td>1</td><td>Deauth Attack</td><td>L2</td><td><span class="sev sev-critical">CRITICAL</span></td><td>High packet rate &amp; small packet ratio spike</td></tr>
+              <tr><td>2</td><td>ARP Spoofing</td><td>L2/L3</td><td><span class="sev sev-high">HIGH</span></td><td>Elevated ARP ratio &amp; MAC diversity shift</td></tr>
+              <tr><td>3</td><td>Port Scan</td><td>L4</td><td><span class="sev sev-medium">MEDIUM</span></td><td>High port entropy &amp; unique port count</td></tr>
+              <tr><td>4</td><td>DDoS / Flood</td><td>L3/L4</td><td><span class="sev sev-critical">CRITICAL</span></td><td>Volumetric PPS/BPS surge &amp; SYN dominance</td></tr>
+              <tr><td>5</td><td>Evil Twin</td><td>L2</td><td><span class="sev sev-critical">CRITICAL</span></td><td>Duplicate BSSID/SSID &amp; beacon anomalies</td></tr>
+              <tr><td>6</td><td>Man-in-the-Middle</td><td>L3</td><td><span class="sev sev-critical">CRITICAL</span></td><td>Concurrent ARP &amp; TCP/TTL anomalies</td></tr>
+              <tr><td>7</td><td>DNS Spoofing</td><td>L7</td><td><span class="sev sev-high">HIGH</span></td><td>Unusual DNS traffic ratio &amp; response spikes</td></tr>
+              <tr><td>8</td><td>Beacon Flood</td><td>L2</td><td><span class="sev sev-medium">MEDIUM</span></td><td>Dense unique BSSIDs &amp; management bursts</td></tr>
+              <tr><td>9</td><td>Unknown Anomaly</td><td>Multi</td><td><span class="sev sev-medium">MEDIUM</span></td><td>Isolation Forest score &lt; -0.30 (zero-day)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Quick Start -->
+      <section id="quickstart">
+        <h2 class="section-title">Quick Start (Windows)</h2>
+        <p class="section-sub">Requires Python 3.8+, Administrator privileges, and <a href="https://npcap.com/#download" target="_blank" rel="noopener">Npcap</a> installed with WinPcap API-compatible Mode.</p>
+        <pre>git clone https://github.com/RogueUv/wifi_ids.git
+cd wifi_ids
+pip install -r requirements.txt
+
+# 1. Generate synthetic training data &amp; train the models
+python train_model.py
+
+# 2. Launch the live dashboard (run terminal as Administrator)
+python main.py</pre>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>
+        <strong>Department of Computer Science and Engineering</strong> &middot;
+        Shri Shankaracharya Technical Campus, Bhilai, Chhattisgarh, India
+      </p>
+      <p style="margin-top: 6px;">
+        Project Guide: Dr. Megha Mishra &middot; Academic Session: 2026–2027 &middot;
+        <a href="https://github.com/RogueUv/wifi_ids" target="_blank" rel="noopener">github.com/RogueUv/wifi_ids</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    const papers = {
+      research: "docs/RESEARCH_PAPER_IEEE_FORMAT.pdf",
+      base: "docs/BASE_PAPER_IEEE_FORMAT.pdf"
+    };
+
+    function switchPdf(key) {
+      const url = papers[key];
+      document.getElementById("pdf-viewer").src = url;
+      document.getElementById("pdf-open").href = url;
+      document.getElementById("pdf-download").href = url;
+      document.getElementById("tab-research").classList.toggle("active", key === "research");
+      document.getElementById("tab-base").classList.toggle("active", key === "base");
+    }
+  </script>
+</body>
+</html>
