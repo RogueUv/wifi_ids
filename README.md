@@ -2,12 +2,6 @@
 
 A **Machine Learning-powered Wireless Intrusion Detection and Prevention System** that monitors your network traffic in real-time, detects attacks, fires desktop alerts, and **automatically disconnects** from compromised WiFi networks.
 
-> **Academic Project** | Department of Computer Science and Engineering  
-> Shri Shankaracharya Technical Campus, Bhilai, Chhattisgarh, India  
-> Project Guide: Dr. Megha Mishra | Academic Session: 2026-2027
-
----
-
 ## Features
 
 | Feature | Description |
@@ -124,17 +118,6 @@ WINDOW_SIZE_SECONDS = 3             # Feature extraction window
 SLIDING_WINDOW_STEP = 1             # Update frequency in seconds
 DASHBOARD_REFRESH_MS = 2000         # UI refresh rate
 ```
-
----
-
-## Academic Papers
-
-The `docs/` folder contains the full IEEE-formatted academic papers:
-
-- **Research Paper**: `docs/RESEARCH_PAPER_IEEE_FORMAT.pdf` — Full IEEE two-column paper on the system design, feature engineering, dual ML architecture, and evaluation.
-- **Base Paper Analysis**: `docs/BASE_PAPER_IEEE_FORMAT.pdf` — Critical review and comparative analysis of foundational IDS literature (Puketza et al., UC Davis).
-
----
 
 ## License
 
